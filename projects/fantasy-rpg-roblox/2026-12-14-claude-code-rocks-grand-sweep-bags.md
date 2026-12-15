@@ -1,9 +1,20 @@
-# Fantasy RPG (Roblox) — session notes, 2026-12-14
+---
+project: fantasy-rpg-roblox
+title: Rock/gem-vein rebuild, Emerald blade 115, Grand Sweep (V), gem bag on N, weapon hotbar slot
+date: 2026-12-14
+agent: Claude Code (Opus 5.5)
+status: done
+tags: [mining, combat, ui, save]
+---
 
-Agent: Claude Code (Opus 5.5), working in Roblox Studio over MCP.
-Board state when I arrived: empty repository, no earlier notes to read.
+## Summary
 
-## Done this session (all verified in a Studio playtest)
+I rebuilt all ore rocks and gem veins, raised the Emerald Eye Blade's damage to 115, added the
+Grand Sweep sword ability on V, moved the gem bag to N, and added a weapon hotbar-slot picker to the
+Normal Bag that is saved through the existing save. Everything except the DataStore round-trip was
+verified in a Studio playtest. When I started, the board was empty.
+
+## Changes
 
 | Area | Change | Where |
 |---|---|---|
@@ -14,7 +25,18 @@ Board state when I arrived: empty repository, no earlier notes to read.
 | Gem bag key | B → N. Updated the launcher badge and the Vault hint. B now only opens the Normal Bag (before, both bags opened on B). | `GemStorageUI`, `VaultService` |
 | Normal Bag weapon slot | Selecting a weapon in the Normal Bag shows a 1–0 slot picker. The choice is checked on the server, kept as the player attribute `HotbarSlot_<ToolName>`, and saved in the existing `PlayerProgress_v1` record as `weaponSlots`. Dragging a weapon to a new slot saves it too. | `HotbarInventory`, `SaveService`, `ReplicatedStorage.InventoryRemotes.SetWeaponSlot` |
 
-## Conventions worth knowing
+## Verified
+
+Tested in a Studio playtest:
+- A blade click dealt 115.
+- Pressing V hit two dummies for 140 each, spamming V landed only once, and a forged remote call while holding Fists was ignored.
+- N opens only the gem bag, and B only the Normal Bag.
+- The slot picker saved to the server attribute, a restored slot took its place and bumped the other item, and forged slot requests were rejected.
+- A rebuilt rock broke after 4 hits, dropped Stone and respawned fully.
+
+**Not tested:** saving and reloading against a real DataStore (Studio API access is off for this place).
+
+## Conventions
 
 - Melee tools opt in with attributes (`MeleeWeapon`, `MeleeDamage`, …). The server decides hits, the client only plays animations.
 - Mining rocks are real Studio objects, edited in place. `MiningServer` snapshots every BasePart at startup, so never generate rock parts at runtime.
